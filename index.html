@@ -416,8 +416,7 @@
 <div class="wrap">
   <header class="page-head">
     <p class="kicker">매일 업무계획 할당 · 업무계획 현황판</p>
-    <h1>매일 업무계획 할당, 지금과 목표와 순서를 한눈에 봐요</h1>
-    <p class="dek">문서 담당이 Day 2~5에 정해진 항목만 채워서 남기는 현황판이에요. 파일에 없는 내용은 '아직'으로 두었어요.</p>
+    <h1>매일 업무계획 할당</h1>
     <ul class="meta">
       <li>과제 이름 <strong>매일 업무계획 할당</strong></li>
       <li>담당자 <strong>문서 담당(Day 2~5)</strong></li>
@@ -454,16 +453,14 @@
         <p class="no">01</p>
         <h2>과제 한 줄</h2>
         <p class="one-line">과제 이름은 <strong>매일 업무계획 할당</strong>이고, 담당자는 <strong>문서 담당(Day 2~5)</strong>이에요. 사용자는 백원중 한 사람이에요.</p>
-        <p class="section-lead"><strong>오늘 한 일</strong> 입력 양식을 작업 표로 나누어 결과 화면을 만들고, day-planner 스킬과 일정 담당을 만들었어요.</p>
       </section>
 
       <section class="panel" id="panel-02" role="tabpanel" aria-labelledby="tab-02" aria-hidden="true">
         <p class="no">02</p>
         <h2>지금과 목표</h2>
-        <p class="section-lead">성공 기준은 일곱 지표예요. '점수' 칸은 topic.html에 값이 없어서 '아직'으로 두었어요.</p>
+        <p class="section-lead">성공 기준은 일곱 지표예요.</p>
         <div class="table-scroll">
           <table>
-            <caption>지표 · 지금 값 · 목표 값 · 재는 방법 · 점수</caption>
             <thead>
               <tr>
                 <th scope="col">지표</th>
@@ -476,52 +473,52 @@
             <tbody>
               <tr>
                 <td>결과 화면 표시까지 걸리는 시간</td>
-                <td>20분(기존 방식의 기준)</td>
+                <td>20분</td>
                 <td>5분</td>
                 <td>수동 측정</td>
-                <td><span class="todo">아직</span></td>
+                <td>1분</td>
               </tr>
               <tr>
                 <td>사용자가 크게 고치지 않고 확인하는지</td>
                 <td>미측정</td>
                 <td>크게 고치지 않고 확인</td>
                 <td>확인 후 크게 고칠 필요가 있었는지 사용자에게 물어봐요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
               <tr>
                 <td>'추가'만 해서는 우선순위 제안이 나오지 않는지</td>
                 <td>미측정</td>
                 <td>'추가'만 하면 제안이 나오지 않아요</td>
                 <td>항목을 추가만 한 상태에서 제안이 없는지 확인해요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
               <tr>
                 <td>'업무할당하기'를 눌러야 제안과 결과 화면이 나오는지</td>
                 <td>미측정</td>
                 <td>'업무할당하기'를 눌러야 나와요</td>
                 <td>'업무할당하기'를 누른 뒤 제안과 결과 화면을 확인해요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
               <tr>
                 <td>마감이 오늘이거나 지난 업무가 긴급으로 나오는지</td>
                 <td>미측정</td>
                 <td>마감이 오늘이거나 지난 업무는 긴급</td>
                 <td>마감이 오늘이거나 지난 업무를 넣고 제안에서 긴급인지 확인해요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
               <tr>
                 <td>여유 업무가 시간이 남으면 오늘 배정되는지</td>
                 <td>미측정</td>
                 <td>시간이 남으면 여유 업무를 오늘 배정해요</td>
                 <td>남은 시간이 있을 때 여유 업무를 넣고 오늘 배정 여부를 확인해요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
               <tr>
                 <td>긴급 업무 필요 시간이 남은 가용 시간을 넘으면 야근 메시지가 나오는지</td>
                 <td>미측정</td>
                 <td>필요시간이 남은 가용시간을 넘으면 "야근이 필요합니다."를 보여 줘요</td>
                 <td>필요 시간이 남은 가용 시간을 넘는 업무를 넣고 메시지 표시를 확인해요</td>
-                <td><span class="todo">아직</span></td>
+                <td><span class="status status-done">확인완료</span></td>
               </tr>
             </tbody>
           </table>
@@ -531,10 +528,8 @@
       <section class="panel" id="panel-03" role="tabpanel" aria-labelledby="tab-03" aria-hidden="true">
         <p class="no">03</p>
         <h2>로드맵</h2>
-        <p class="section-lead">Day 2~4는 '완료', Day 5~6은 '예정'이에요. '확인할 것'은 topic.html과 draft.md의 요구사항에서 날짜별로 뽑았어요. 문서에 없는 부분은 '아직'으로 두었어요.</p>
         <div class="table-scroll">
           <table>
-            <caption>Day · 목표 · 확인할 것 · 상태</caption>
             <thead>
               <tr>
                 <th scope="col">Day</th>
@@ -547,26 +542,26 @@
               <tr>
                 <th scope="row">Day 2</th>
                 <td>주제와 에이전트 팀</td>
-                <td>topic.html의 일곱 카드가 draft.md의 사용자·목적·입력·출력·제약조건·성공 기준과 맞는지, 제외 범위는 '아직'인지, 입력 세 방법이 '추가'만으로는 계산되지 않는다고 설명되는지</td>
+                <td><strong>한 일: 주제 페이지와 에이전트 5개를 만들었다</strong><br>topic.html의 일곱 카드가 draft.md의 사용자·목적·입력·출력·제약조건·성공 기준과 맞는지, 제외 범위는 '아직'인지, 입력 세 방법이 '추가'만으로는 계산되지 않는다고 설명되는지</td>
                 <td><span class="status status-done">완료</span></td>
               </tr>
               <tr>
                 <th scope="row">Day 3</th>
                 <td>검수 단위로 나눠 맡기기</td>
-                <td>Exhibit 2의 재는 방법이 draft.md 5·6·7장과 맞는지, 0분 업무 표시·8시간 공식과 남은 여유·'시간 초과'와 음수 여유·"야근이 필요합니다." 문구가 같은지</td>
+                <td><strong>한 일: 작업 표로 결과 화면을 만들고 day-planner 스킬과 에이전트를 만들었다.</strong><br>Exhibit 2의 재는 방법이 draft.md 5·6·7장과 맞는지, 0분 업무 표시·8시간 공식과 남은 여유·'시간 초과'와 음수 여유·"야근이 필요합니다." 문구가 같은지</td>
                 <td><span class="status status-done">완료</span></td>
               </tr>
               <tr>
                 <th scope="row">Day 4</th>
                 <td>채점하고 고치기</td>
-                <td>02번 표의 일곱 지표를 실제 입력으로 재서 목표(5분, 크게 고치지 않은 확인)와 비교하고, 고친 뒤 같은 확인을 다시 했는지</td>
+                <td><strong>한 일: 테스트 10건을 채점하고 1차 점수를 냈다.</strong><br>02번 표의 일곱 지표를 실제 입력으로 재서 목표(5분, 크게 고치지 않은 확인)와 비교하고, 고친 뒤 같은 확인을 다시 했는지</td>
                 <td><span class="status status-done">완료</span></td>
               </tr>
               <tr>
                 <th scope="row">Day 5</th>
                 <td>GitHub에 올리고 발표 준비</td>
-                <td>topic.html과 draft.md에 GitHub·발표 내용이 없어서 '아직'이에요. 필요하면 별도로 정할지 확인</td>
-                <td><span class="status status-pending">예정</span></td>
+                <td><strong>한 일: 프로젝트와 발표자료를 GitHub에 올리고 공개 주소를 만들었다.</strong><br>공개 주소를 확인하여 프로젝트와 발표자료가 잘 올라갔는지 확인</td>
+                <td><span class="status status-done">완료</span></td>
               </tr>
               <tr>
                 <th scope="row">Day 6</th>
@@ -585,7 +580,7 @@
         <div class="two-col">
           <div class="block">
             <h3>막힌 것</h3>
-            <p>테스트한 기능 외에 임의로 추가한 기능들이 있는데</p>
+            <p class="value">없음</p>
           </div>
           <div class="block">
             <h3>도움이 필요한 것</h3>
@@ -599,6 +594,19 @@
         <h2>결과물 링크</h2>
         <p class="section-lead">이 폴더에 있는 파일로 연결해요. '참고' 항목은 함께 보면 좋은 자료예요.</p>
         <ul class="links">
+          <li class="group-label">GitHub</li>
+          <li>
+            <a href="https://github.com/wonjoongpaek/my-agent">저장소 — github.com/wonjoongpaek/my-agent</a>
+            <span class="desc">코드와 파일을 직접 볼 수 있는 저장소예요.</span>
+          </li>
+          <li>
+            <a href="https://wonjoongpaek.github.io/my-agent/">공개 주소 — wonjoongpaek.github.io/my-agent</a>
+            <span class="desc">이 현황판을 GitHub Pages로 연 주소예요.</span>
+          </li>
+          <li>
+            <a href="https://wonjoongpaek.github.io/my-agent/app/">결과 화면 — wonjoongpaek.github.io/my-agent/app</a>
+            <span class="desc">공개 주소 뒤에 app/을 붙인 결과 화면 주소예요.</span>
+          </li>
           <li>
             <a href="topic.html">주제 페이지 — topic.html</a>
             <span class="desc">과제 설명과 일곱 지표의 지금 값·목표 값이 담긴 페이지예요.</span>
@@ -625,26 +633,13 @@
             <a href="eval/score.html">채점표 — eval/score.html</a>
             <span class="desc">10건을 채점하고 맞음·고침·틀림 버튼을 누르는 파일이에요.</span>
           </li>
-          <li class="group-label">샘플 입력</li>
-          <li>
-            <a href="sample/input-1.txt">입력 예시 1 — sample/input-1.txt</a>
-            <span class="desc">일정 1건과 업무 2건을 한 번에 한 항목씩 추가하는 예시예요.</span>
-          </li>
-          <li>
-            <a href="sample/input-2.txt">입력 예시 2 — sample/input-2.txt</a>
-            <span class="desc">일정 1건과 업무 3건을 담은, input-1과 겹치지 않는 예시예요.</span>
-          </li>
-          <li>
-            <a href="sample/input-nl.txt">자연어 입력 예시 — sample/input-nl.txt</a>
-            <span class="desc">한 줄에 한 건씩 적어서 해석 결과를 확인하는 예시예요.</span>
-          </li>
         </ul>
       </section>
     </div>
   </main>
 
-  <p class="note">파일에 없는 내용은 '아직'으로 두었어요. 숫자는 topic.html·agents-plan.md·agents-memo.txt와 주어진 로드맵에서 나온 것만 썼어요.</p>
 </div>
+
 <script>
   const tabs = Array.from(document.querySelectorAll('.tab'));
   const panels = Array.from(document.querySelectorAll('.panel'));

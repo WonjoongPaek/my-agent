@@ -1849,7 +1849,14 @@
   importText.addEventListener("input", renderImportPreview);
   importApply.addEventListener("click", function () {
     renderImportPreview();
-    if (importDraft.length === 0) return;
+    if (!importText.value.trim()) {
+      showError(importError, "가져올 내용을 붙여넣어 주세요.");
+      return;
+    }
+    if (importDraft.length === 0) {
+      showError(importError, "가져올 항목을 찾지 못했어요. 내용을 확인해 주세요.");
+      return;
+    }
     importDraft.forEach(function (item) { pushItem(item); });
     importText.value = "";
     importDraft = [];
@@ -1870,7 +1877,14 @@
   chatText.addEventListener("input", renderChatPreview);
   chatApply.addEventListener("click", function () {
     renderChatPreview();
-    if (chatDraft.length === 0) return;
+    if (!chatText.value.trim()) {
+      showError(chatError, "자연어로 적어 주세요.");
+      return;
+    }
+    if (chatDraft.length === 0) {
+      showError(chatError, "해석할 항목을 찾지 못했어요. 시간과 길이를 함께 적어 주세요.");
+      return;
+    }
     chatDraft.forEach(function (item) { pushItem(item); });
     chatText.value = "";
     chatDraft = [];

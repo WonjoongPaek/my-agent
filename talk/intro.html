@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매일 업무계획 할당 — 과제 소개</title>
+<style>
+  :root {
+    --ink: #14181f;
+    --ink-soft: #2b313b;
+    --muted: #5b6472;
+    --line: #d8dce3;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --accent: #1f4e9c;
+    --accent-soft: #eaf0fa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 26px;
+    line-height: 1.5;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 22px 32px 18px;
+  }
+
+  .head { padding-bottom: 18px; border-bottom: 3px solid var(--ink); }
+  .kicker {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 52px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 900;
+  }
+  .sub {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 26px;
+    line-height: 1.45;
+    max-width: 46ch;
+  }
+
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+    align-items: stretch;
+    padding: 16px 0 8px;
+  }
+  .col {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 16px;
+    min-width: 0;
+  }
+  .col-right { grid-template-rows: auto auto; }
+  .block {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .who-strip {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 14px 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .label {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .who-line {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 26px;
+  }
+  .who-line strong {
+    color: var(--ink);
+    font-size: 30px;
+    font-weight: 800;
+  }
+  .pain {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pain;
+  }
+  .pain li {
+    counter-increment: pain;
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .pain li:last-child { margin-bottom: 0; }
+  .pain li::before {
+    content: "0" counter(pain);
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+  .pain p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 26px;
+    line-height: 1.45;
+  }
+
+  .number-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 22px;
+    background: var(--card);
+    border: 3px solid var(--accent);
+    border-radius: 14px;
+  }
+  .intent {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border-left: 6px solid var(--accent);
+    color: var(--ink);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .metric {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 24px;
+  }
+  .figures {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .figure { min-width: 0; }
+  .value {
+    display: block;
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .figure.target .value { color: var(--accent); }
+  .tag {
+    display: block;
+    margin-top: 6px;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .arrow {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .input-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .methods {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: method;
+  }
+  .methods li {
+    counter-increment: method;
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--ink-soft);
+    font-size: 26px;
+  }
+  .methods li:last-child { margin-bottom: 0; }
+  .methods li::before {
+    content: "0" counter(method);
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 1101px) and (min-height: 780px) {
+    .col, .col-right { grid-template-rows: 1.15fr 1fr; }
+  }
+  @media (max-width: 1100px) {
+    .value { font-size: 64px; }
+  }
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: 1fr; }
+    .col { grid-template-rows: auto auto; }
+  }
+  @media (max-width: 640px) {
+    .slide { padding: 16px 18px 14px; }
+    h1 { font-size: 36px; }
+    .sub { font-size: 24px; }
+    .figures { flex-wrap: wrap; }
+    .arrow { font-size: 32px; }
+  }
+  @media (max-height: 820px) {
+    .slide { padding-top: 16px; }
+    h1 { font-size: 44px; }
+    .sub { font-size: 24px; }
+    .grid { gap: 12px; padding-top: 10px; }
+    .block, .who-strip, .input-card { padding: 12px 18px; }
+    .number-card { padding: 10px 16px; }
+    .intent { padding: 8px 12px; }
+    .metric { margin-bottom: 8px; }
+    .value { font-size: 60px; }
+    .arrow { font-size: 36px; }
+    .methods li { margin-bottom: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <header class="head">
+    <p class="kicker">발표 1 · 과제 소개</p>
+    <h1>매일 업무계획 할당</h1>
+    <p class="sub">쌓인 업무를 필수·긴급·여유로 정리해, 오늘의 시간을 나누는 화면</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="who-strip" aria-labelledby="who-title">
+        <h2 class="label" id="who-title">누가 쓰나요</h2>
+        <p class="who-line"><strong>백원중 한 사람</strong> 매일 혼자 쓰고, 팀이나 동료는 쓰지 않아요.</p>
+      </section>
+
+      <section class="block" aria-labelledby="pain-title">
+        <h2 class="label" id="pain-title">지금 불편한 점</h2>
+        <ol class="pain">
+          <li><p>업무계획 없이 일하면 빠뜨림과 지연이 생겨요. 조정할 골든타임을 놓쳐 협업에 무리가 가요.</p></li>
+          <li><p>업무계획에 시간이 너무 들어 핵심 업무에 쓸 힘이 빠져요.</p></li>
+        </ol>
+      </section>
+    </div>
+
+    <div class="col col-right">
+      <section class="number-card" aria-labelledby="numbers-title">
+        <h2 class="label" id="numbers-title">바뀌는 숫자</h2>
+        <p class="intent">업무계획을 쉽고 빠르게 하기 위한 화면</p>
+        <p class="metric">결과 화면 표시까지 걸리는 시간</p>
+        <div class="figures">
+          <div class="figure">
+            <span class="value">20분</span>
+            <span class="tag">기존 기준</span>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="figure target">
+            <span class="value">5분</span>
+            <span class="tag">목표</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="input-card" aria-labelledby="input-title">
+        <h2 class="label" id="input-title">다양한 입력 방법</h2>
+        <ol class="methods">
+          <li>입력 양식</li>
+          <li>외부도구에서 불러오기</li>
+          <li>자연어 입력</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>
