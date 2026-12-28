@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매일 업무계획 할당 — 업무계획 현황판</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #111111;
+    --ink-soft: #222222;
+    --cream: #FEF3C7;
+    --pink: #F472B6;
+    --blue: #60A5FA;
+    --green: #4ADE80;
+    --white: #FFFFFF;
+    --line: #111111;
+    --shadow: 6px 6px 0 #111111;
+    --shadow-sm: 4px 4px 0 #111111;
+    --shadow-xs: 3px 3px 0 #111111;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+  }
+
+  .page-head {
+    position: relative;
+    padding: 32px 0 28px;
+    border-bottom: 3px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .kicker {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 8px 14px;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    border: 3px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    border-radius: 8px;
+    transform: rotate(-2deg);
+  }
+  h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    font-weight: 900;
+  }
+  h1::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -28px;
+    right: -16px;
+    width: 200px;
+    height: 200px;
+    background: var(--blue);
+    border: 3px solid var(--line);
+    box-shadow: var(--shadow);
+    border-radius: 50%;
+  }
+  .dek {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    max-width: 68ch;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meta li {
+    padding: 8px 14px;
+    border: 3px solid var(--line);
+    background: var(--white);
+    border-radius: 8px;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow-xs);
+  }
+  .meta strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .tab-nav {
+    display: grid;
+    gap: 10px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 3px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .tab:hover {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--line);
+  }
+  .tab[aria-selected="true"] {
+    background: var(--blue);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .tab-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    padding: 3px 8px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+  }
+  .tab[aria-selected="true"] .tab-no {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .tab:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .panels {
+    min-width: 0;
+  }
+  .panel {
+    display: none;
+  }
+  .panel.is-active {
+    display: block;
+  }
+
+  section {
+    padding: 24px;
+    background: var(--white);
+    border: 3px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+  }
+  section > h2 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .section-lead {
+    margin: 0 0 20px;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+  .no {
+    margin: 0 0 14px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+  }
+
+  .one-line {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .one-line strong {
+    background: var(--blue);
+    padding: 0 6px;
+    box-shadow: 3px 3px 0 var(--line);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  caption {
+    caption-side: top;
+    padding: 0 0 12px;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    text-align: left;
+  }
+  th, td {
+    border: 2px solid var(--line);
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--blue);
+    color: var(--ink);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  tbody th {
+    background: var(--green);
+    font-weight: 800;
+  }
+  tbody tr:nth-child(even) td {
+    background: #FFF9E8;
+  }
+  .todo {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  #panel-01 {
+    position: relative;
+    z-index: 0;
+  }
+  #panel-01::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 12px;
+    bottom: 12px;
+    width: 150px;
+    height: 150px;
+    background: var(--green);
+    border: 3px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    border-radius: 50%;
+  }
+  
+  .status {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .status-done {
+    background: var(--green);
+    color: var(--ink);
+  }
+  .status-pending {
+    background: var(--blue);
+    color: var(--ink);
+  }
+  .status-todo {
+    background: var(--pink);
+    color: var(--ink);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .block {
+    padding: 20px;
+    border: 3px solid var(--line);
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .block h3 {
+    margin: 0 0 10px;
+    font-size: 1.25rem;
+  }
+  .block p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+  .block .value {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--pink);
+    color: var(--ink);
+    border: 3px solid var(--line);
+    box-shadow: var(--shadow-xs);
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .links li {
+    padding: 16px 18px;
+    border: 3px solid var(--line);
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .links li:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--line);
+  }
+  .links a {
+    color: var(--ink);
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+  }
+  .links a:hover {
+    background: var(--blue);
+  }
+  .links .desc {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+  .links .group-label {
+    margin: 10px 0 -4px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+
+  .note {
+    margin: 28px 0 0;
+    padding-top: 18px;
+    border-top: 3px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 820px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .tab-nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .tab {
+      width: auto;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 28px 16px 48px; }
+    .page-head { padding: 24px 0 22px; }
+    h1::before { width: 150px; height: 150px; top: -20px; right: -8px; }
+    #panel-01::before { width: 120px; height: 120px; right: 10px; bottom: 10px; }
+    section { padding: 20px 16px; box-shadow: var(--shadow-sm); }
+    .two-col { grid-template-columns: 1fr; }
+    table { min-width: 560px; font-size: 1rem; }
+    th, td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">매일 업무계획 할당 · 업무계획 현황판</p>
+    <h1>매일 업무계획 할당, 지금과 목표와 순서를 한눈에 봐요</h1>
+    <p class="dek">문서 담당이 Day 2~5에 정해진 항목만 채워서 남기는 현황판이에요. 파일에 없는 내용은 '아직'으로 두었어요.</p>
+    <ul class="meta">
+      <li>과제 이름 <strong>매일 업무계획 할당</strong></li>
+      <li>담당자 <strong>문서 담당(Day 2~5)</strong></li>
+      <li>사용자 <strong>백원중</strong></li>
+    </ul>
+  </header>
+
+  <main class="layout">
+    <nav class="tab-nav" aria-label="현황판 항목">
+      <button class="tab is-active" id="tab-01" type="button" aria-controls="panel-01" aria-selected="true">
+        <span class="tab-no">01</span>
+        <span>과제 한 줄</span>
+      </button>
+      <button class="tab" id="tab-02" type="button" aria-controls="panel-02" aria-selected="false">
+        <span class="tab-no">02</span>
+        <span>지금과 목표</span>
+      </button>
+      <button class="tab" id="tab-03" type="button" aria-controls="panel-03" aria-selected="false">
+        <span class="tab-no">03</span>
+        <span>로드맵</span>
+      </button>
+      <button class="tab" id="tab-04" type="button" aria-controls="panel-04" aria-selected="false">
+        <span class="tab-no">04</span>
+        <span>막힌 것과 도움이 필요한 것</span>
+      </button>
+      <button class="tab" id="tab-05" type="button" aria-controls="panel-05" aria-selected="false">
+        <span class="tab-no">05</span>
+        <span>결과물 링크</span>
+      </button>
+    </nav>
+
+    <div class="panels">
+      <section class="panel is-active" id="panel-01" role="tabpanel" aria-labelledby="tab-01">
+        <p class="no">01</p>
+        <h2>과제 한 줄</h2>
+        <p class="one-line">과제 이름은 <strong>매일 업무계획 할당</strong>이고, 담당자는 <strong>문서 담당(Day 2~5)</strong>이에요. 사용자는 백원중 한 사람이에요.</p>
+        <p class="section-lead"><strong>오늘 한 일</strong> 입력 양식을 작업 표로 나누어 결과 화면을 만들고, day-planner 스킬과 일정 담당을 만들었어요.</p>
+      </section>
+
+      <section class="panel" id="panel-02" role="tabpanel" aria-labelledby="tab-02" aria-hidden="true">
+        <p class="no">02</p>
+        <h2>지금과 목표</h2>
+        <p class="section-lead">성공 기준은 일곱 지표예요. '점수' 칸은 topic.html에 값이 없어서 '아직'으로 두었어요.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>지표 · 지금 값 · 목표 값 · 재는 방법 · 점수</caption>
+            <thead>
+              <tr>
+                <th scope="col">지표</th>
+                <th scope="col">지금 값</th>
+                <th scope="col">목표 값</th>
+                <th scope="col">재는 방법</th>
+                <th scope="col">점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>결과 화면 표시까지 걸리는 시간</td>
+                <td>20분(기존 방식의 기준)</td>
+                <td>5분</td>
+                <td>수동 측정</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>사용자가 크게 고치지 않고 확인하는지</td>
+                <td>미측정</td>
+                <td>크게 고치지 않고 확인</td>
+                <td>확인 후 크게 고칠 필요가 있었는지 사용자에게 물어봐요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>'추가'만 해서는 우선순위 제안이 나오지 않는지</td>
+                <td>미측정</td>
+                <td>'추가'만 하면 제안이 나오지 않아요</td>
+                <td>항목을 추가만 한 상태에서 제안이 없는지 확인해요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>'업무할당하기'를 눌러야 제안과 결과 화면이 나오는지</td>
+                <td>미측정</td>
+                <td>'업무할당하기'를 눌러야 나와요</td>
+                <td>'업무할당하기'를 누른 뒤 제안과 결과 화면을 확인해요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>마감이 오늘이거나 지난 업무가 긴급으로 나오는지</td>
+                <td>미측정</td>
+                <td>마감이 오늘이거나 지난 업무는 긴급</td>
+                <td>마감이 오늘이거나 지난 업무를 넣고 제안에서 긴급인지 확인해요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>여유 업무가 시간이 남으면 오늘 배정되는지</td>
+                <td>미측정</td>
+                <td>시간이 남으면 여유 업무를 오늘 배정해요</td>
+                <td>남은 시간이 있을 때 여유 업무를 넣고 오늘 배정 여부를 확인해요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+              <tr>
+                <td>긴급 업무 필요 시간이 남은 가용 시간을 넘으면 야근 메시지가 나오는지</td>
+                <td>미측정</td>
+                <td>필요시간이 남은 가용시간을 넘으면 "야근이 필요합니다."를 보여 줘요</td>
+                <td>필요 시간이 남은 가용 시간을 넘는 업무를 넣고 메시지 표시를 확인해요</td>
+                <td><span class="todo">아직</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-03" role="tabpanel" aria-labelledby="tab-03" aria-hidden="true">
+        <p class="no">03</p>
+        <h2>로드맵</h2>
+        <p class="section-lead">Day 2~4는 '완료', Day 5~6은 '예정'이에요. '확인할 것'은 topic.html과 draft.md의 요구사항에서 날짜별로 뽑았어요. 문서에 없는 부분은 '아직'으로 두었어요.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Day · 목표 · 확인할 것 · 상태</caption>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">목표</th>
+                <th scope="col">확인할 것</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Day 2</th>
+                <td>주제와 에이전트 팀</td>
+                <td>topic.html의 일곱 카드가 draft.md의 사용자·목적·입력·출력·제약조건·성공 기준과 맞는지, 제외 범위는 '아직'인지, 입력 세 방법이 '추가'만으로는 계산되지 않는다고 설명되는지</td>
+                <td><span class="status status-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 3</th>
+                <td>검수 단위로 나눠 맡기기</td>
+                <td>Exhibit 2의 재는 방법이 draft.md 5·6·7장과 맞는지, 0분 업무 표시·8시간 공식과 남은 여유·'시간 초과'와 음수 여유·"야근이 필요합니다." 문구가 같은지</td>
+                <td><span class="status status-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 4</th>
+                <td>채점하고 고치기</td>
+                <td>02번 표의 일곱 지표를 실제 입력으로 재서 목표(5분, 크게 고치지 않은 확인)와 비교하고, 고친 뒤 같은 확인을 다시 했는지</td>
+                <td><span class="status status-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 5</th>
+                <td>GitHub에 올리고 발표 준비</td>
+                <td>topic.html과 draft.md에 GitHub·발표 내용이 없어서 '아직'이에요. 필요하면 별도로 정할지 확인</td>
+                <td><span class="status status-pending">예정</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 6</th>
+                <td>발표</td>
+                <td>발표 주제와 분량이 topic.html과 draft.md에 없어서 '아직'이에요. 필요하면 별도로 정할지 확인</td>
+                <td><span class="status status-pending">예정</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-04" role="tabpanel" aria-labelledby="tab-04" aria-hidden="true">
+        <p class="no">04</p>
+        <h2>막힌 것과 도움이 필요한 것</h2>
+        <div class="two-col">
+          <div class="block">
+            <h3>막힌 것</h3>
+            <p>테스트한 기능 외에 임의로 추가한 기능들이 있는데</p>
+          </div>
+          <div class="block">
+            <h3>도움이 필요한 것</h3>
+            <p class="value">없음</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-05" role="tabpanel" aria-labelledby="tab-05" aria-hidden="true">
+        <p class="no">05</p>
+        <h2>결과물 링크</h2>
+        <p class="section-lead">이 폴더에 있는 파일로 연결해요. '참고' 항목은 함께 보면 좋은 자료예요.</p>
+        <ul class="links">
+          <li>
+            <a href="topic.html">주제 페이지 — topic.html</a>
+            <span class="desc">과제 설명과 일곱 지표의 지금 값·목표 값이 담긴 페이지예요.</span>
+          </li>
+          <li>
+            <a href="agents-plan.md">에이전트 계획표 — agents-plan.md</a>
+            <span class="desc">담당자와 각 담당자의 규칙을 볼 수 있어요.</span>
+          </li>
+          <li class="group-label">참고</li>
+          <li>
+            <a href="draft.md">요구사항 — draft.md</a>
+            <span class="desc">사용자·목적·입력·출력·제약·성공 기준·제외 범위를 정리했어요.</span>
+          </li>
+          <li>
+            <a href="agents-memo.txt">사용자 메모 — agents-memo.txt</a>
+            <span class="desc">사용자와 지금 방법에 대한 메모예요.</span>
+          </li>
+          <li class="group-label">평가</li>
+          <li>
+            <a href="eval/cases.csv">채점 케이스 — eval/cases.csv</a>
+            <span class="desc">10건의 입력과 기대 답을 담은 파일이에요.</span>
+          </li>
+          <li>
+            <a href="eval/score.html">채점표 — eval/score.html</a>
+            <span class="desc">10건을 채점하고 맞음·고침·틀림 버튼을 누르는 파일이에요.</span>
+          </li>
+          <li class="group-label">샘플 입력</li>
+          <li>
+            <a href="sample/input-1.txt">입력 예시 1 — sample/input-1.txt</a>
+            <span class="desc">일정 1건과 업무 2건을 한 번에 한 항목씩 추가하는 예시예요.</span>
+          </li>
+          <li>
+            <a href="sample/input-2.txt">입력 예시 2 — sample/input-2.txt</a>
+            <span class="desc">일정 1건과 업무 3건을 담은, input-1과 겹치지 않는 예시예요.</span>
+          </li>
+          <li>
+            <a href="sample/input-nl.txt">자연어 입력 예시 — sample/input-nl.txt</a>
+            <span class="desc">한 줄에 한 건씩 적어서 해석 결과를 확인하는 예시예요.</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <p class="note">파일에 없는 내용은 '아직'으로 두었어요. 숫자는 topic.html·agents-plan.md·agents-memo.txt와 주어진 로드맵에서 나온 것만 썼어요.</p>
+</div>
+<script>
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('.panel'));
+
+  function activateTab(targetId) {
+    tabs.forEach((tab) => {
+      const selected = tab.getAttribute('aria-controls') === targetId;
+      tab.classList.toggle('is-active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+    });
+    panels.forEach((panel) => {
+      const active = panel.id === targetId;
+      panel.classList.toggle('is-active', active);
+      panel.setAttribute('aria-hidden', String(!active));
+    });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab.getAttribute('aria-controls')));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next = event.key === 'ArrowRight'
+        ? (index + 1) % tabs.length
+        : (index - 1 + tabs.length) % tabs.length;
+      tabs[next].focus();
+      activateTab(tabs[next].getAttribute('aria-controls'));
+    });
+  });
+</script>
+</body>
+</html>

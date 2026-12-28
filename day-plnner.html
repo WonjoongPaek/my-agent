@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매일 업무계획 할당 — 오늘의 계획</title>
+<style>
+  :root {
+    --ink: #1b1f27;
+    --muted: #5b6472;
+    --line: #d8dce3;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --accent: #1f4e9c;
+    --accent-soft: #e8eefa;
+    --must-bg: #fdeaea;
+    --must-ink: #a32727;
+    --urgent-bg: #fff1d6;
+    --urgent-ink: #8a5200;
+    --leisure-bg: #e6eef9;
+    --leisure-ink: #274b78;
+    --meeting-bg: #eceef1;
+    --meeting-ink: #4b5462;
+    --free-bg: #e9f2ea;
+    --free-ink: #2f5d34;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+  }
+
+  .page-head {
+    padding: 22px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .kicker {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    max-width: 70ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meta li {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 999px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .meta strong { color: var(--ink); font-weight: 700; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 22px;
+  }
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 1.12rem;
+    line-height: 1.4;
+  }
+  .panel-lead {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .field { margin: 0 0 16px; }
+  .field label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .field .hint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  input[type="number"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fbfbfc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  textarea {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 1.7;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 0.86rem;
+  }
+  input[type="number"]:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid #9db8dd;
+    outline-offset: 1px;
+  }
+  .inline-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+  }
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { background: #1a4385; color: #fff; }
+  button.ghost { background: transparent; }
+
+  details {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  details[open] summary { margin-bottom: 10px; }
+  .format {
+    margin: 0;
+    padding: 12px 14px;
+    background: #f7f8fa;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    overflow-x: auto;
+  }
+  .format code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 0.92em;
+  }
+  .format p { margin: 0 0 8px; }
+  .format p:last-child { margin-bottom: 0; }
+
+  .notice {
+    margin: 14px 0 0;
+    padding: 11px 13px;
+    border: 1px solid #f0c9a8;
+    background: #fff6ec;
+    color: #7a4311;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+  .notice strong { font-weight: 700; }
+  .notice ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .notice li { margin: 2px 0; }
+
+  .result {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 24px;
+    min-height: 320px;
+  }
+  .result-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .result-head h2 {
+    margin: 0 0 4px;
+    font-size: 1.3rem;
+    line-height: 1.35;
+  }
+  .result-head .sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .state-tag {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--leisure-bg);
+    color: var(--leisure-ink);
+  }
+  .state-tag.is-confirmed {
+    background: var(--free-bg);
+    color: var(--free-ink);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0 0;
+  }
+  .stat {
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: #fafbfc;
+    border-radius: 8px;
+  }
+  .stat .label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .stat .value {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .stat.free { background: #f2f8f2; border-color: #cfe0cf; }
+  .stat.free .value { color: var(--free-ink); }
+
+  .timeline {
+    margin: 18px 0 0;
+  }
+  .timeline-bar {
+    display: flex;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #eceef1;
+    border: 1px solid var(--line);
+  }
+  .timeline-bar .seg {
+    height: 100%;
+    min-width: 0;
+  }
+  .seg.must { background: #e6b3b3; }
+  .seg.urgent { background: #f0cf94; }
+  .seg.leisure { background: #a9c2e0; }
+  .seg.meeting { background: #d3d6db; }
+  .seg.free { background: #cfe0cf; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+  .legend .swatch.must { background: #e6b3b3; }
+  .legend .swatch.urgent { background: #f0cf94; }
+  .legend .swatch.leisure { background: #a9c2e0; }
+  .legend .swatch.meeting { background: #d3d6db; }
+  .legend .swatch.free { background: #cfe0cf; }
+
+  .plan-list {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .plan-item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  .rank {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .plan-main { min-width: 0; }
+  .plan-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 2px;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+  .plan-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .plan-time {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .plan-time .alloc {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .plan-time .cap {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.must { background: var(--must-bg); color: var(--must-ink); }
+  .badge.urgent { background: var(--urgent-bg); color: var(--urgent-ink); }
+  .badge.leisure { background: var(--leisure-bg); color: var(--leisure-ink); }
+  .badge.meeting { background: var(--meeting-bg); color: var(--meeting-ink); }
+
+  .overflow {
+    margin: 20px 0 0;
+    padding: 16px;
+    border: 1px solid #e2c9a8;
+    background: #fbf3e8;
+    border-radius: 8px;
+  }
+  .overflow h3 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+  }
+  .overflow p {
+    margin: 0 0 10px;
+    color: #6b4a2c;
+    font-size: 0.88rem;
+  }
+  .overflow ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+  }
+  .overflow li { margin: 3px 0; }
+
+  .empty {
+    padding: 34px 18px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ink);
+    font-size: 1.05rem;
+  }
+
+  .confirm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 22px 0 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background: #f7f8fa;
+    border-radius: 8px;
+  }
+  .confirm .copy strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 1rem;
+  }
+  .confirm .copy p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .confirm.is-confirmed {
+    background: #f2f8f2;
+    border-color: #cfe0cf;
+  }
+  .confirm.is-confirmed .copy p { color: var(--free-ink); }
+  .confirm .stamp {
+    margin: 0 0 2px;
+    font-size: 0.8rem;
+    color: var(--free-ink);
+  }
+
+  .rules {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .rules ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .rules li { margin: 2px 0; }
+
+  .note {
+    margin: 24px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 24px 14px 48px; }
+    .panel, .result { padding: 18px 16px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .plan-item { grid-template-columns: 30px minmax(0, 1fr); }
+    .plan-time { grid-column: 2; text-align: left; }
+    .plan-item .plan-time { display: flex; gap: 10px; align-items: baseline; }
+    .result-head { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">매일 업무계획 할당 · 결과 화면</p>
+    <h1>오늘의 업무를 우선순위대로 나누고, 남은 여유까지 보여 주는 화면이에요</h1>
+    <p class="dek">일정과 업무목록이 함께 들어오면, 필수 업무를 먼저 두고 오늘 쓸 수 있는 시간 안에서 배분해요. 마지막에 사용자가 직접 확인해요.</p>
+    <ul class="meta">
+      <li>사용자 <strong>백원중</strong></li>
+      <li>기준 <strong>5분 안에 결과</strong> · <strong>20분은 기존 방식</strong></li>
+      <li>입력 <strong>일정 + 업무목록(일반 텍스트)</strong></li>
+    </ul>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">입력</h2>
+      <p class="panel-lead">아래 형식을 그대로 참고해 적어 주세요. 예시를 채워 두고 바로 확인해 봐도 돼요.</p>
+
+      <div class="field">
+        <label for="available">오늘 실제로 쓸 수 있는 시간(분)</label>
+        <input type="number" id="available" min="0" step="30" value="300">
+        <p class="hint">회의를 빼는 시간이에요. 비워 두거나 0이면 업무 배정 시간이 없어요.</p>
+      </div>
+
+      <div class="field">
+        <label for="source">일정과 업무목록</label>
+        <textarea id="source" spellcheck="false">일정
+팀 회의 | 오후 3시-4시
+
+업무
+보고서 초안 | 2시간 | 금요일 18:00</textarea>
+      </div>
+
+      <div class="inline-row">
+        <button type="button" class="primary" id="build">계획 다시 만들기</button>
+        <button type="button" id="sample">예시 채우기</button>
+        <button type="button" class="ghost" id="clear">입력 지우기</button>
+      </div>
+
+      <details>
+        <summary>입력 형식 보기</summary>
+        <pre class="format"><code>일정
+팀 회의 | 오후 3시-4시
+보고서 검토 | 10:00-10:30
+
+업무
+보고서 초안 | 2시간 | 금요일 18:00
+기획 검토 | 1시간 | 오늘 12:00
+자료 정리 | 30분 | 내일</code></pre>
+        <p class="hint" style="margin:10px 0 0">
+          · 일정은 <code>이름 | 시작-종료</code>, 업무는 <code>이름 | 예상 소요 | 마감</code>이에요. 마감은 비워도 돼요.<br>
+          · 시각은 <code>15:00</code>처럼 24시간 또는 <code>오후 3시</code>처럼 오전·오후를 붙여요. 표시가 없으면 오전으로 봐요.<br>
+          · 소요 시간은 <code>2시간</code>, <code>1시간 30분</code>, <code>90분</code>처럼 적어요.<br>
+          · 마감은 <code>오늘</code>, <code>내일</code>, <code>금요일</code>, <code>12/24</code>, <code>2026-12-24</code>, <code>18:00</code>처럼 적어요.
+        </p>
+      </details>
+    </section>
+
+    <section class="result" id="result" aria-live="polite" aria-labelledby="result-title">
+      <div id="resultBody"></div>
+    </section>
+  </main>
+
+  <p class="note">
+    이 화면은 <strong>draft.md</strong>의 요구사항에 맞춰 만든 결과 화면이에요. 필수 업무를 먼저 배치하고, 오늘 쓸 수 있는 시간을 넘지 않게 배정해요.
+    AI가 제안한 계획이라도 최종 확인은 사용자가 해요. 파일에 없는 내용은 지어내지 않고 계산 결과만 보여 줘요.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PRIORITY_ORDER = { 필수: 0, 긴급: 1, 여유: 2 };
+  var WEEKDAYS = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
+
+  var sourceEl = document.getElementById("source");
+  var availableEl = document.getElementById("available");
+  var resultBody = document.getElementById("resultBody");
+  var buildBtn = document.getElementById("build");
+  var sampleBtn = document.getElementById("sample");
+  var clearBtn = document.getElementById("clear");
+
+  var SAMPLE = "일정\n팀 회의 | 오후 3시-4시\n\n업무\n보고서 초안 | 2시간 | 금요일 18:00";
+
+  var confirmed = false;
+  var confirmedAt = null;
+  var lastState = null;
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function startOfWeek() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function addDays(date, days) {
+    var next = new Date(date);
+    next.setDate(next.getDate() + days);
+    return next;
+  }
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear()
+      && a.getMonth() === b.getMonth()
+      && a.getDate() === b.getDate();
+  }
+
+  function dateAt(base, days) {
+    var d = addDays(base, days);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function dayLabel(date) {
+    var names = ["일", "월", "화", "수", "목", "금", "토"];
+    return date.getFullYear() + "년 " + (date.getMonth() + 1) + "월 " + date.getDate() + "일 (" + names[date.getDay()] + ")";
+  }
+
+  function minutesOf(day) {
+    return day.getHours() * 60 + day.getMinutes();
+  }
+
+  function parseTime(text, inheritMarker) {
+    var raw = String(text).trim();
+    if (!raw) return null;
+    var marker = null;
+    var m = raw.match(/^(오전|오후)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?$/);
+    if (m) {
+      marker = m[1];
+      var hour = Number(m[2]);
+      var minute = m[3] ? Number(m[3]) : 0;
+      if (hour > 23 || minute > 59) return null;
+      if (marker === "오후" && hour !== 12) hour += 12;
+      if (marker === "오전" && hour === 12) hour = 0;
+      return { minutes: hour * 60 + minute, marker: marker };
+    }
+    var h24 = raw.match(/^(\d{1,2}):(\d{2})$/);
+    if (h24) {
+      var hour24 = Number(h24[1]);
+      var minute24 = Number(h24[2]);
+      if (hour24 > 23 || minute24 > 59) return null;
+      return { minutes: hour24 * 60 + minute24, marker: null };
+    }
+    var bare = raw.match(/^(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?$/);
+    if (bare) {
+      var hourBare = Number(bare[1]);
+      var minuteBare = bare[2] ? Number(bare[2]) : 0;
+      if (hourBare > 23 || minuteBare > 59) return null;
+      if (inheritMarker) {
+        if (inheritMarker === "오후" && hourBare !== 12) hourBare += 12;
+        if (inheritMarker === "오전" && hourBare === 12) hourBare = 0;
+      } else if (hourBare <= 12) {
+        hourBare = 0;
+      }
+      return { minutes: hourBare * 60 + minuteBare, marker: null };
+    }
+    return null;
+  }
+
+  function parseRange(text) {
+    var parts = String(text).split(/\s*[~-]\s*/);
+    if (parts.length !== 2) return null;
+    var first = parseTime(parts[0], null);
+    if (!first) return null;
+    var second = parseTime(parts[1], first.marker);
+    if (!second) return null;
+    if (second.minutes <= first.minutes) return null;
+    return { start: first.minutes, end: second.minutes, minutes: second.minutes - first.minutes };
+  }
+
+  function parseDuration(text) {
+    var raw = String(text).trim().toLowerCase().replace(/\s+/g, " ");
+    if (!raw) return null;
+    var total = 0;
+    var matched = false;
+    var hm = raw.match(/^(\d+(?:\.\d+)?)\s*시간(?:\s*(\d{1,2})\s*분)?$/);
+    if (hm) {
+      total += Number(hm[1]) * 60;
+      if (hm[2]) total += Number(hm[2]);
+      matched = true;
+    } else {
+      var mm = raw.match(/^(\d{1,2})\s*분$/);
+      if (mm) {
+        total += Number(mm[1]);
+        matched = true;
+      }
+    }
+    if (!matched || total <= 0) return null;
+    return total;
+  }
+
+  function parseDeadline(text, base) {
+    var raw = String(text || "").trim();
+    if (!raw) return null;
+    raw = raw.replace(/\s+\d{1,2}:\d{2}$/, "");
+    if (raw === "오늘" || raw === "금일") return dateAt(base, 0);
+    if (raw === "어제") return dateAt(base, -1);
+    if (raw === "내일") return dateAt(base, 1);
+    if (raw === "모레") return dateAt(base, 2);
+    var weekday = raw.match(/^([일월화수목금토])\s*요일$/);
+    if (weekday) {
+      var target = WEEKDAYS[weekday[1]];
+      if (target === undefined) return null;
+      var today = dateAt(base, 0);
+      var diff = (target - today.getDay() + 7) % 7;
+      return dateAt(today, diff);
+    }
+    var iso = raw.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+    if (iso) {
+      var d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      if (d.getFullYear() === Number(iso[1]) && d.getMonth() === Number(iso[2]) - 1 && d.getDate() === Number(iso[3])) {
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+      return null;
+    }
+    var md = raw.match(/^(\d{1,2})[-./](\d{1,2})$/);
+    if (md) {
+      var d2 = new Date(base.getFullYear(), Number(md[1]) - 1, Number(md[2]));
+      if (d2.getFullYear() === base.getFullYear() && d2.getMonth() === Number(md[1]) - 1 && d2.getDate() === Number(md[2])) {
+        d2.setHours(0, 0, 0, 0);
+        return d2;
+      }
+      return null;
+    }
+    if (/^\d{1,2}:\d{2}$/.test(raw)) return dateAt(base, 0);
+    return null;
+  }
+
+  function priorityFor(deadline, base) {
+    if (!deadline) return "여유";
+    var diff = Math.round((deadline.getTime() - dateAt(base, 0).getTime()) / 86400000);
+    if (diff <= 0) return "필수";
+    if (diff === 1) return "긴급";
+    return "여유";
+  }
+
+  function parseInput(text, base) {
+    var lines = String(text).split(/\r?\n/);
+    var section = null;
+    var meetings = [];
+    var tasks = [];
+    var errors = [];
+
+    lines.forEach(function (line, index) {
+      var raw = line.trim();
+      if (!raw || raw.charAt(0) === "#") return;
+      if (raw === "일정" || raw.indexOf("일정:") === 0) {
+        section = "일정";
+        return;
+      }
+      if (raw === "업무" || raw.indexOf("업무:") === 0) {
+        section = "업무";
+        return;
+      }
+      if (!section) section = "업무";
+
+      var parts = raw.split("|").map(function (part) { return part.trim(); });
+      if (parts.length < 2) {
+        errors.push((index + 1) + "번째 줄: '이름 | 값' 형식으로 적어 주세요 → " + raw);
+        return;
+      }
+
+      if (section === "일정") {
+        var range = parseRange(parts[1]);
+        if (!range) {
+          errors.push((index + 1) + "번째 줄: 일정을 '시작-종료' 형식으로 읽어 주세요 → " + raw);
+          return;
+        }
+        meetings.push({
+          name: parts[0] || "일정",
+          start: range.start,
+          end: range.end,
+          minutes: range.minutes
+        });
+        return;
+      }
+
+      var duration = parseDuration(parts[1]);
+      if (!duration) {
+        errors.push((index + 1) + "번째 줄: 소요 시간을 '2시간'처럼 읽어 주세요 → " + raw);
+        return;
+      }
+      var deadline = parseDeadline(parts[2], base);
+      if (parts[2] && !deadline) {
+        errors.push((index + 1) + "번째 줄: 마감을 읽어 주지 못했어요. 비우거나 '내일'처럼 적어 주세요 → " + raw);
+        return;
+      }
+      tasks.push({
+        name: parts[0] || "업무",
+        minutes: duration,
+        deadline: deadline,
+        deadlineText: parts[2] || "",
+        priority: priorityFor(deadline, base),
+        order: tasks.length
+      });
+    });
+
+    return { meetings: meetings, tasks: tasks, errors: errors };
+  }
+
+  function formatMinutes(total) {
+    var sign = total < 0 ? "-" : "";
+    var abs = Math.abs(total);
+    var h = Math.floor(abs / 60);
+    var m = abs % 60;
+    if (h > 0 && m > 0) return sign + h + "시간 " + m + "분";
+    if (h > 0) return sign + h + "시간";
+    return sign + m + "분";
+  }
+
+  function badgeClass(priority) {
+    if (priority === "필수") return "must";
+    if (priority === "긴급") return "urgent";
+    return "leisure";
+  }
+
+  function badgeText(priority) {
+    return priority;
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderResult(state) {
+    var base = state.base;
+    var html = "";
+
+    if (state.errors.length && !state.meetings.length && !state.tasks.length) {
+      html += '<div class="empty"><strong>입력에서 읽을 수 있는 내용이 없어요</strong>' +
+        "위 형식에 맞춰 일정과 업무를 적어 주세요.</div>";
+      if (state.errors.length) {
+        html += '<div class="notice"><strong>고칠 줄</strong><ul>' +
+          state.errors.map(function (message) { return "<li>" + escapeHtml(message) + "</li>"; }).join("") +
+          "</ul></div>";
+      }
+      resultBody.innerHTML = html;
+      return;
+    }
+
+    html += '<div class="result-head">' +
+      "<div>" +
+        "<p class=\"kicker\">결과 화면</p>" +
+        "<h2 id=\"result-title\">" + dayLabel(base) + " 오늘의 계획</h2>" +
+        '<p class="sub">' + state.tasks.length + "건의 업무 중 " + state.assigned.length + "건을 오늘 배정했어요." + "</p>" +
+      "</div>" +
+      '<span class="state-tag' + (confirmed ? " is-confirmed" : "") + '" id="stateTag">' +
+        (confirmed ? "확정됨" : "제안") +
+      "</span>" +
+    "</div>";
+
+    if (state.errors.length) {
+      html += '<div class="notice"><strong>읽지 못한 줄</strong><ul>' +
+        state.errors.map(function (message) { return "<li>" + escapeHtml(message) + "</li>"; }).join("") +
+        "</ul></div>";
+    }
+
+    if (state.meetingTotal > state.available) {
+      html += '<div class="notice"><strong>일정 시간이 오늘 쓸 수 있는 시간을 넘어요.</strong> 업무 배정 시간이 0분이 됐어요. 가용 시간을 늘리거나 일정을 줄여 주세요.</div>';
+    }
+
+    html += '<div class="stats">' +
+      '<div class="stat"><span class="label">오늘 쓸 수 있는 시간</span><span class="value">' + formatMinutes(state.available) + "</span></div>" +
+      '<div class="stat"><span class="label">일정</span><span class="value">' + formatMinutes(state.meetingTotal) + "</span></div>" +
+      '<div class="stat"><span class="label">업무 배정</span><span class="value">' + formatMinutes(state.assignedTotal) + "</span></div>" +
+      '<div class="stat free"><span class="label">남은 여유</span><span class="value">' + formatMinutes(state.slack) + "</span></div>" +
+    "</div>";
+
+    var segments = [];
+    state.byPriority.forEach(function (group) {
+      group.items.forEach(function (item) {
+        segments.push({ cls: group.key, minutes: item.allocated });
+      });
+    });
+    state.meetings.forEach(function (meeting) {
+      segments.push({ cls: "meeting", minutes: meeting.minutes });
+    });
+    if (state.slack > 0) segments.push({ cls: "free", minutes: state.slack });
+
+    var totalForBar = segments.reduce(function (sum, seg) { return sum + seg.minutes; }, 0);
+    if (totalForBar > 0) {
+      html += '<div class="timeline">' +
+        '<div class="timeline-bar" role="img" aria-label="오늘 시간 배분: ' +
+        segments.map(function (seg) { return seg.cls + " " + formatMinutes(seg.minutes); }).join(", ") +
+        '">' +
+        segments.map(function (seg) {
+          var width = (seg.minutes / totalForBar) * 100;
+          return '<span class="seg ' + seg.cls + '" style="width:' + width.toFixed(3) + '%"></span>';
+        }).join("") +
+        "</div>" +
+        '<ul class="legend">' +
+          "<li><span class=\"swatch must\"></span>필수</li>" +
+          "<li><span class=\"swatch urgent\"></span>긴급</li>" +
+          "<li><span class=\"swatch leisure\"></span>여유</li>" +
+          "<li><span class=\"swatch meeting\"></span>일정</li>" +
+          "<li><span class=\"swatch free\"></span>남은 여유</li>" +
+        "</ul>" +
+      "</div>";
+    }
+
+    if (state.assigned.length === 0) {
+      html += '<div class="empty"><strong>오늘 배정한 업무가 없어요</strong>' +
+        (state.unassigned.length > 0
+          ? "오늘 쓸 수 있는 시간이 모자라서 배정하지 못했어요. 가용 시간을 늘리거나 업무 부담을 줄여 주세요."
+          : "업무 목록이 비었어요. 입력 칸에 업무를 적어 주세요.") +
+        "</div>";
+    } else {
+      html += '<ol class="plan-list">' +
+        state.assigned.map(function (item, index) {
+          var cap = item.allocated < item.minutes
+            ? '<span class="cap">예상 ' + formatMinutes(item.minutes) + " 중 " + formatMinutes(item.allocated) + "</span>"
+            : '<span class="cap">예상 ' + formatMinutes(item.minutes) + "</span>";
+          return "<li>" +
+            '<div class="plan-item">' +
+              '<span class="rank">' + (index + 1) + "</span>" +
+              '<div class="plan-main">' +
+                '<p class="plan-title">' + escapeHtml(item.name) +
+                  ' <span class="badge ' + badgeClass(item.priority) + '">' + badgeText(item.priority) + "</span>" +
+                "</p>" +
+                '<p class="plan-meta">마감 ' + (item.deadlineText || "마감 없음") +
+                  " · 입력 순서 " + (item.order + 1) + "번" + "</p>" +
+              "</div>" +
+              '<div class="plan-time">' +
+                '<span class="alloc">' + formatMinutes(item.allocated) + "</span>" +
+                cap +
+              "</div>" +
+            "</div>" +
+          "</li>";
+        }).join("") +
+      "</ol>";
+    }
+
+    if (state.unassigned.length > 0) {
+      html += '<div class="overflow">' +
+        "<h3>오늘 처리하지 못한 업무</h3>" +
+        "<p>가용 시간이 모자라서 오늘은 넣지 못했어요. 내일로 넘기면 돼요.</p>" +
+        "<ul>" +
+        state.unassigned.map(function (item) {
+          return "<li>" + escapeHtml(item.name) + " · " + formatMinutes(item.minutes) + " · " +
+            item.priority + "</li>";
+        }).join("") +
+        "</ul>" +
+      "</div>";
+    }
+
+    html += '<div class="confirm' + (confirmed ? " is-confirmed" : "") + '" id="confirmBox">' +
+      '<div class="copy">' +
+        (confirmed
+          ? "<strong>확인했어요</strong>" +
+            '<p class="stamp">확정 시각 ' + confirmedAt + "</p>" +
+            "<p>이 계획으로 하루를 보내면 돼요. 바꾸고 싶으면 '다시 조정'을 눌러 주세요.</p>"
+          : "<strong>최종 계획은 사용자가 확인해요</strong>" +
+            "<p>제안된 계획이에요. 이대로 쓸 거면 확정해 주세요.</p>") +
+      "</div>" +
+      '<button type="button" id="confirmBtn" class="primary">' +
+        (confirmed ? "다시 조정" : "이 계획으로 확정") +
+      "</button>" +
+    "</div>";
+
+    html += '<div class="rules"><strong>적용한 규칙</strong><ul>' +
+      "<li>필수 업무를 먼저, 그다음 긴급, 마지막 순서로 배치했어요.</li>" +
+      "<li>오늘 쓸 수 있는 시간에서 일정 시간을 뺀 만큼만 업무에 배정했어요.</li>" +
+      "<li>시간이 모자라면 뒤에 있는 업무는 오늘 배정하지 않았어요.</li>" +
+      "<li>우선순위는 마감이 오늘이거나 지난 업무면 필수, 내일이면 긴급, 그 이후이거나 마감이 없으면 여유예요.</li>" +
+      "</ul></div>";
+
+    resultBody.innerHTML = html;
+
+    var confirmBtn = document.getElementById("confirmBtn");
+    if (confirmBtn) {
+      confirmBtn.addEventListener("click", function () {
+        if (confirmed) {
+          confirmed = false;
+          confirmedAt = null;
+          renderResult(lastState);
+        } else {
+          confirmed = true;
+          confirmedAt = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+          renderResult(lastState);
+        }
+      });
+    }
+  }
+
+  function compute() {
+    var base = startOfWeek();
+    var available = Number(availableEl.value);
+    if (!isFinite(available) || available < 0) available = 0;
+    available = Math.round(available);
+
+    var parsed = parseInput(sourceEl.value, base);
+    var meetingTotal = parsed.meetings.reduce(function (sum, meeting) {
+      return sum + meeting.minutes;
+    }, 0);
+    var workTime = Math.max(0, available - meetingTotal);
+
+    var sorted = parsed.tasks.slice().sort(function (a, b) {
+      var orderDiff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+      if (orderDiff !== 0) return orderDiff;
+      if (a.deadline && b.deadline) return a.deadline - b.deadline;
+      if (a.deadline) return -1;
+      if (b.deadline) return 1;
+      return a.order - b.order;
+    });
+
+    var remaining = workTime;
+    var assigned = [];
+    var unassigned = [];
+
+    sorted.forEach(function (task) {
+      if (remaining <= 0) {
+        unassigned.push(task);
+        return;
+      }
+      var allocated = Math.min(task.minutes, remaining);
+      remaining -= allocated;
+      assigned.push({
+        name: task.name,
+        priority: task.priority,
+        minutes: task.minutes,
+        allocated: allocated,
+        deadline: task.deadline,
+        deadlineText: task.deadlineText,
+        order: task.order
+      });
+    });
+
+    var byPriority = ["필수", "긴급", "여유"].map(function (key) {
+      return {
+        key: key,
+        items: assigned.filter(function (item) { return item.priority === key; })
+      };
+    });
+
+    var state = {
+      base: base,
+      available: available,
+      meetingTotal: meetingTotal,
+      workTime: workTime,
+      assigned: assigned,
+      unassigned: unassigned,
+      assignedTotal: assigned.reduce(function (sum, item) { return sum + item.allocated; }, 0),
+      slack: workTime - assigned.reduce(function (sum, item) { return sum + item.allocated; }, 0),
+      byPriority: byPriority,
+      meetings: parsed.meetings,
+      tasks: parsed.tasks,
+      errors: parsed.errors
+    };
+
+    lastState = state;
+    renderResult(state);
+  }
+
+  var timer = null;
+  function scheduleCompute() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = null;
+      if (confirmed) {
+        confirmed = false;
+        confirmedAt = null;
+      }
+      compute();
+    }, 120);
+  }
+
+  sourceEl.addEventListener("input", scheduleCompute);
+  availableEl.addEventListener("input", scheduleCompute);
+
+  buildBtn.addEventListener("click", function () {
+    if (confirmed) {
+      confirmed = false;
+      confirmedAt = null;
+    }
+    compute();
+  });
+
+  sampleBtn.addEventListener("click", function () {
+    sourceEl.value = SAMPLE;
+    availableEl.value = "300";
+    confirmed = false;
+    confirmedAt = null;
+    compute();
+  });
+
+  clearBtn.addEventListener("click", function () {
+    sourceEl.value = "";
+    availableEl.value = "300";
+    confirmed = false;
+    confirmedAt = null;
+    compute();
+  });
+
+  compute();
+})();
+</script>
+</body>
+</html>

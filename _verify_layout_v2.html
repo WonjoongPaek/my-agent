@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>verify layout v2</title>
+<style>
+  html, body { margin: 0; padding: 16px; background: #fff; font: 14px/1.5 sans-serif; }
+  iframe { display: block; border: 1px solid #ccc; }
+  #results { margin-top: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="results">measuring...</div>
+<script>
+  const width = parseInt(new URLSearchParams(location.search).get('width') || '1280', 10);
+  const results = document.getElementById('results');
+  const frame = document.createElement('iframe');
+  frame.style.width = width + 'px';
+  frame.style.height = '1000px';
+  frame.src = 'game/index.html';
+  frame.onload = () => {
+    setTimeout(() => {
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      const cards = [...doc.querySelectorAll('.card')];
+      const board = doc.querySelector('.board');
+      const boardStyle = getComputedStyle(board);
+      const rects = cards.map((c) => c.getBoundingClientRect());
+      const overlap = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+      let overlaps = 0;
+      for (let i = 0; i < rects.length; i++) {
+        for (let j = i + 1; j < rects.length; j++) {
+          if (overlap(rects[i], rects[j])) overlaps++;
+        }
+      }
+      const faceOutside = cards.filter((c) => {
+        const cr = c.getBoundingClientRect();
+        return [...c.querySelectorAll('.card__face')].some((f) => {
+          const fr = f.getBoundingClientRect();
+          return fr.left < cr.left - 0.5 || fr.right > cr.right + 0.5 || fr.top < cr.top - 0.5 || fr.bottom > cr.bottom + 0.5;
+        });
+      }).length;
+      const visible = (el) => !!el && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+      const h1 = doc.querySelector('h1');
+      const lead = doc.querySelector('.lead');
+      const cols = boardStyle.gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      results.textContent = [
+        'iframe width: ' + width,
+        'viewport clientWidth: ' + win.innerWidth,
+        'card count: ' + cards.length,
+        'grid columns: ' + cols,
+        'grid-template-columns: ' + boardStyle.gridTemplateColumns,
+        'document scrollWidth: ' + doc.documentElement.scrollWidth + ' / clientWidth: ' + doc.documentElement.clientWidth,
+        'horizontal overflow: ' + (doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 1),
+        'cards outside horizontal bounds: ' + rects.filter((r) => r.left < -0.5 || r.right > win.innerWidth + 0.5).length,
+        'overlapping card pairs: ' + overlaps,
+        'cards with face outside card bounds: ' + faceOutside,
+        'h1 visible: ' + visible(h1),
+        'lead visible: ' + visible(lead),
+        'h1 text: ' + (h1 ? h1.textContent.trim() : ''),
+        'lead text: ' + (lead ? lead.textContent.trim() : '')
+      ].join('\n');
+    }, 300);
+  };
+  document.body.appendChild(frame);
+</script>
+</body>
+</html>

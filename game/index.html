@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카드 짝 맞추기</title>
+<style>
+  :root {
+    --ink: #1f2937;
+    --muted: #5b6472;
+    --line: #d7dce3;
+    --bg: #f2f5fa;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 40px 24px 56px;
+  }
+  .head {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0 auto;
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+  }
+  .status {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 2px 14px;
+    font-size: 0.95rem;
+  }
+  .moves {
+    margin: 0;
+    font-weight: 700;
+  }
+  .hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: right;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(31, 41, 55, 0.45);
+  }
+  .overlay[hidden] {
+    display: none;
+  }
+  .panel {
+    width: min(100%, 320px);
+    padding: 24px 20px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(31, 41, 55, 0.3);
+    text-align: center;
+  }
+  .panel h2 {
+    margin: 0 0 6px;
+    font-size: 1.4rem;
+  }
+  .panel p {
+    margin: 0 0 18px;
+    color: var(--muted);
+  }
+  .panel button {
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #4338ca;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .panel button:hover {
+    background: #3730a3;
+  }
+  .panel button:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 3px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    padding: 10px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: #e6eaf1;
+    cursor: pointer;
+    perspective: 900px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+  .card.is-matched {
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35);
+  }
+  .card__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .card.is-flipped .card__inner {
+    transform: rotateY(180deg);
+  }
+  .card__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .card__face--back {
+    border: 2px dashed #b7c0ce;
+    background: repeating-linear-gradient(45deg, #e3e9f2 0 8px, #eef2f8 8px 16px);
+    color: #7b8698;
+    font-size: clamp(1.5rem, 6vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .card__face--front {
+    transform: rotateY(180deg);
+    border: 2px solid transparent;
+  }
+  .card__art {
+    display: block;
+    font-size: clamp(1.75rem, 7vw, 2.9rem);
+    line-height: 1;
+  }
+  .card__name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .card--apple .card__face--front { background: #fee2e2; }
+  .card--apple .card__name { color: #991b1b; }
+  .card--banana .card__face--front { background: #fef3c7; }
+  .card--banana .card__name { color: #92400e; }
+  .card--grape .card__face--front { background: #ede9fe; }
+  .card--grape .card__name { color: #5b21b6; }
+  .card--strawberry .card__face--front { background: #fce7f3; }
+  .card--strawberry .card__name { color: #9d174d; }
+  @media (max-width: 480px) {
+    .page { padding: 24px 12px 40px; }
+    .head { margin-bottom: 20px; }
+    .board { gap: 8px; }
+    .card { padding: 8px; border-radius: 12px; }
+    .card__face { border-radius: 10px; }
+    .card__name { font-size: 0.62rem; }
+  }
+  @media (max-width: 360px) {
+    .page { padding: 20px 10px 32px; }
+    .board { gap: 6px; }
+    .card { padding: 6px; }
+    .card__name { font-size: 0.58rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <p class="eyebrow">짝 맞추기 게임</p>
+    <h1>카드 짝 맞추기</h1>
+    <p class="lead">같은 그림이 있는 카드 두 장을 찾아 짝을 맞춰 보세요. 카드 8장을 모두 맞추면 게임이 끝납니다.</p>
+  </header>
+  <section class="status" aria-label="게임 상태">
+    <p class="moves">시도 <span id="moves">0</span>회</p>
+    <p class="hint">짝이 안 맞으면 잠시 뒤 자동으로 돌아가요.</p>
+  </section>
+  <section class="board" aria-label="카드 8장">
+    <div class="card card--apple" data-kind="apple" role="button" tabindex="0" aria-pressed="false" aria-label="사과 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍎</span>
+          <span class="card__name">사과</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--banana" data-kind="banana" role="button" tabindex="0" aria-pressed="false" aria-label="바나나 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍌</span>
+          <span class="card__name">바나나</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--grape" data-kind="grape" role="button" tabindex="0" aria-pressed="false" aria-label="포도 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍇</span>
+          <span class="card__name">포도</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--strawberry" data-kind="strawberry" role="button" tabindex="0" aria-pressed="false" aria-label="딸기 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍓</span>
+          <span class="card__name">딸기</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--apple" data-kind="apple" role="button" tabindex="0" aria-pressed="false" aria-label="사과 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍎</span>
+          <span class="card__name">사과</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--banana" data-kind="banana" role="button" tabindex="0" aria-pressed="false" aria-label="바나나 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍌</span>
+          <span class="card__name">바나나</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--grape" data-kind="grape" role="button" tabindex="0" aria-pressed="false" aria-label="포도 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍇</span>
+          <span class="card__name">포도</span>
+        </div>
+      </div>
+    </div>
+    <div class="card card--strawberry" data-kind="strawberry" role="button" tabindex="0" aria-pressed="false" aria-label="딸기 카드, 뒷면">
+      <div class="card__inner">
+        <div class="card__face card__face--back" aria-hidden="true">?</div>
+        <div class="card__face card__face--front">
+          <span class="card__art" aria-hidden="true">🍓</span>
+          <span class="card__name">딸기</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div id="overlay" class="overlay" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <h2 id="result-title">클리어!</h2>
+      <p>시도 <span id="final-moves">0</span>회</p>
+      <button id="restart" type="button">다시 시작</button>
+    </div>
+  </div>
+</main>
+<script>
+  (function () {
+    var FLIP_BACK_DELAY = 1000;
+    var FLIP_BACK_GRACE = 500;
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var board = document.querySelector('.board');
+    var movesEl = document.getElementById('moves');
+    var finalMovesEl = document.getElementById('final-moves');
+    var overlay = document.getElementById('overlay');
+    var restartButton = document.getElementById('restart');
+    var firstCard = null;
+    var isResolving = false;
+    var moves = 0;
+    var matchedCount = 0;
+
+    function updateLabel(card, faceUp) {
+      var position = cards.indexOf(card) + 1;
+      card.setAttribute('aria-label', '카드 ' + position + ', ' + (faceUp ? '앞면' : '뒷면'));
+      card.setAttribute('aria-pressed', faceUp ? 'true' : 'false');
+    }
+
+    function flipCard(card) {
+      if (isResolving) return;
+      if (card.classList.contains('is-flipped') || card.classList.contains('is-matched')) return;
+
+      card.classList.add('is-flipped');
+      updateLabel(card, true);
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      moves += 1;
+      movesEl.textContent = String(moves);
+
+      if (firstCard.dataset.kind === card.dataset.kind) {
+        firstCard.classList.add('is-matched');
+        card.classList.add('is-matched');
+        firstCard = null;
+        matchedCount += 1;
+
+        if (matchedCount === 4) {
+          finishGame();
+        }
+        return;
+      }
+
+      var openedCard = card;
+      var keptCard = firstCard;
+      firstCard = null;
+      isResolving = true;
+
+      window.setTimeout(function () {
+        keptCard.classList.remove('is-flipped');
+        openedCard.classList.remove('is-flipped');
+        updateLabel(keptCard, false);
+        updateLabel(openedCard, false);
+        window.setTimeout(function () {
+          isResolving = false;
+        }, FLIP_BACK_GRACE);
+      }, FLIP_BACK_DELAY);
+    }
+
+    function finishGame() {
+      finalMovesEl.textContent = String(moves);
+      overlay.hidden = false;
+      restartButton.focus();
+    }
+
+    function restartGame() {
+      overlay.hidden = true;
+      moves = 0;
+      movesEl.textContent = '0';
+      matchedCount = 0;
+      firstCard = null;
+      isResolving = false;
+
+      cards.forEach(function (card) {
+        card.classList.remove('is-flipped', 'is-matched');
+      });
+
+      for (var i = cards.length - 1; i > 0; i -= 1) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = cards[i];
+        cards[i] = cards[j];
+        cards[j] = temp;
+      }
+
+      cards.forEach(function (card) {
+        board.appendChild(card);
+        updateLabel(card, false);
+      });
+
+      if (cards[0]) {
+        cards[0].focus();
+      }
+    }
+
+    restartButton.addEventListener('click', restartGame);
+
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        flipCard(card);
+      });
+      card.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          flipCard(card);
+        }
+      });
+      updateLabel(card, false);
+    });
+  })();
+</script>
+</body>
+</html>

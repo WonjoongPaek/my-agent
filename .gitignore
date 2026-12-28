@@ -1,0 +1,9 @@
+github-publish/
+.env
+*.mp4
+*.mov
+.DS_Store
+mail-eval/train.csv
+mail-eval/valid.csv
+mail-eval/test_questions.csv
+mail-eval.zip
