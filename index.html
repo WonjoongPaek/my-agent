@@ -375,6 +375,21 @@
     font-weight: 900;
     letter-spacing: 0.04em;
   }
+  .retro {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+  .retro li {
+    padding: 16px 18px;
+    border: 3px solid var(--line);
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    font-size: 1.05rem;
+  }
 
   .note {
     margin: 28px 0 0;
@@ -445,6 +460,10 @@
       <button class="tab" id="tab-05" type="button" aria-controls="panel-05" aria-selected="false">
         <span class="tab-no">05</span>
         <span>결과물 링크</span>
+      </button>
+      <button class="tab" id="tab-06" type="button" aria-controls="panel-06" aria-selected="false">
+        <span class="tab-no">06</span>
+        <span>일주일 회고</span>
       </button>
     </nav>
 
@@ -542,7 +561,7 @@
               <tr>
                 <th scope="row">Day 2</th>
                 <td>주제와 에이전트 팀</td>
-                <td><strong>한 일: 주제 페이지와 에이전트 5개를 만들었다</strong><br>topic.html의 일곱 카드가 draft.md의 사용자·목적·입력·출력·제약조건·성공 기준과 맞는지, 제외 범위는 '아직'인지, 입력 세 방법이 '추가'만으로는 계산되지 않는다고 설명되는지</td>
+                <td><strong>한 일: 주제 페이지와 에이전트 5개를 만들었다.</strong><br>topic.html의 일곱 카드가 draft.md의 사용자·목적·입력·출력·제약조건·성공 기준과 맞는지, 제외 범위는 '아직'인지, 입력 세 방법이 '추가'만으로는 계산되지 않는다고 설명되는지</td>
                 <td><span class="status status-done">완료</span></td>
               </tr>
               <tr>
@@ -566,8 +585,8 @@
               <tr>
                 <th scope="row">Day 6</th>
                 <td>발표</td>
-                <td>발표 주제와 분량이 topic.html과 draft.md에 없어서 '아직'이에요. 필요하면 별도로 정할지 확인</td>
-                <td><span class="status status-pending">예정</span></td>
+                <td><strong>한 일: 발표 및 앱 시연을 완료하고 일주일 회고를 작성하였다.</strong></td>
+                <td><span class="status status-done">완료</span></td>
               </tr>
             </tbody>
           </table>
@@ -633,6 +652,16 @@
             <a href="eval/score.html">채점표 — eval/score.html</a>
             <span class="desc">10건을 채점하고 맞음·고침·틀림 버튼을 누르는 파일이에요.</span>
           </li>
+        </ul>
+      </section>
+
+      <section class="panel" id="panel-06" role="tabpanel" aria-labelledby="tab-06" aria-hidden="true">
+        <p class="no">06</p>
+        <h2>일주일 회고</h2>
+        <ul class="retro">
+          <li>처음 계획과 결과의 차이: 외부프로그램에서 일정과 업무를 당겨오는 기능을 생각했으나 자연어 입력으로 변경</li>
+          <li>남은 한계: 시간과 일정을 표시하는 특정 표현 ('반', '2시부터 4시까지' 등)을 인식하지 못함.</li>
+          <li>2주차에 가져갈 것: 문서의 중요성 및 AI와 일하는 노하우</li>
         </ul>
       </section>
     </div>
