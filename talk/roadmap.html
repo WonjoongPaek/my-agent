@@ -31,23 +31,23 @@
     min-height: 100svh;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px 24px 16px;
+    padding: 32px 28px 24px;
   }
 
   .head {
-    padding: 4px 0 14px;
+    padding: 8px 0 20px;
     border-bottom: 3px solid var(--ink);
   }
   .kicker {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     color: var(--accent);
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 800;
     letter-spacing: 0.04em;
   }
   h1 {
     margin: 0;
-    font-size: 44px;
+    font-size: 52px;
     line-height: 1.2;
     letter-spacing: -0.03em;
     font-weight: 900;
@@ -57,34 +57,34 @@
     flex: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 20px;
     align-items: stretch;
-    padding: 14px 0 8px;
+    padding: 22px 0 14px;
   }
   .card {
     display: flex;
     flex-direction: column;
-    padding: 16px 18px 18px;
+    padding: 24px 22px 26px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-top: 6px solid var(--accent);
+    border-top: 8px solid var(--accent);
   }
   .when {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0 0 10px;
-    font-size: 38px;
+    gap: 12px;
+    margin: 0 0 12px;
+    font-size: 44px;
     font-weight: 900;
     line-height: 1.2;
     letter-spacing: -0.02em;
   }
   .idx {
     display: inline-block;
-    padding: 2px 10px;
+    padding: 3px 12px;
     background: var(--accent);
     color: var(--card);
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 800;
     line-height: 1.4;
     border-radius: 6px;
@@ -92,26 +92,26 @@
   .label {
     margin: 0 0 6px;
     color: var(--accent);
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 800;
     letter-spacing: 0.02em;
   }
   .task {
     margin: 0;
     color: var(--ink);
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 700;
     line-height: 1.45;
   }
   .divider {
     height: 1px;
-    margin: 14px 0 12px;
+    margin: 20px 0 16px;
     background: var(--line);
   }
   .change {
     margin: 0;
     color: var(--ink-soft);
-    font-size: 26px;
+    font-size: 30px;
     line-height: 1.45;
   }
 
@@ -120,12 +120,15 @@
     .slide { min-height: 0; }
   }
   @media (max-height: 800px) {
-    .slide { padding-top: 14px; }
-    h1 { font-size: 36px; }
-    .head { padding-bottom: 10px; }
-    .card { padding: 12px 16px 14px; }
-    .when { font-size: 32px; margin-bottom: 8px; }
-    .divider { margin: 10px 0 10px; }
+    .slide { padding: 20px 24px 18px; }
+    h1 { font-size: 44px; }
+    .head { padding-bottom: 14px; }
+    .grid { padding: 16px 0 12px; }
+    .card { padding: 18px 20px 20px; }
+    .when { font-size: 38px; margin-bottom: 10px; }
+    .task { font-size: 28px; }
+    .change { font-size: 26px; }
+    .divider { margin: 14px 0 12px; }
   }
 </style>
 </head>

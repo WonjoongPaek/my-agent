@@ -7,3 +7,5 @@ mail-eval/train.csv
 mail-eval/valid.csv
 mail-eval/test_questions.csv
 mail-eval.zip
+.chrome-test/
+.chrome-test.log
